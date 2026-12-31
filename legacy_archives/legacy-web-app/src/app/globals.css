@@ -1,0 +1,234 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 95.3%; /* #F3F3F3 Windows 11 Mica Canvas */
+    --foreground: 0 0% 11%; /* #1C1C1C High Contrast Slate */
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 11%;
+    --primary: 142 76% 28%; /* #107C41 Windows 11 Fluent Emerald */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 97%;
+    --secondary-foreground: 0 0% 15%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 142 65% 94%;
+    --accent-foreground: 142 76% 24%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89%; /* #E5E5E5 Windows 11 Subtle Border */
+    --input: 0 0% 89%;
+    --ring: 142 76% 36%;
+    --radius: 0.75rem; /* 12px Fluent Card Radius */
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.011em;
+  }
+}
+
+/* Windows 11 Fluent 2 Utility Styles */
+.fluent-acrylic {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+
+.fluent-sidebar {
+  background: rgba(248, 249, 250, 0.88);
+  backdrop-filter: blur(24px) saturate(130%);
+  -webkit-backdrop-filter: blur(24px) saturate(130%);
+  border-right: 1px solid rgba(0, 0, 0, 0.065);
+}
+
+.fluent-card-elevation {
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.065);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.035), 0 4px 12px rgba(0, 0, 0, 0.025);
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.fluent-card-elevation:hover {
+  border-color: rgba(0, 0, 0, 0.11);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), 0 8px 18px rgba(0, 0, 0, 0.04);
+}
+
+/* Tabular numbers for financial and stock precision */
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono), monospace;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Pulsing dot animations for inventory threshold alerts */
+@keyframes pulse-dot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0.5;
+  }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Dedicated Print Stylesheets for A4 & 80mm Thermal */
+@media print {
+  html, body {
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 100% !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Suppress the background app page when any dialog modal is open */
+  body:has([role="dialog"]) > div:not([role="dialog"]):not([data-radix-portal]),
+  body:has([role="dialog"]) main,
+  body:has([role="dialog"]) aside,
+  body:has([role="dialog"]) header {
+    display: none !important;
+  }
+
+  /* Hide application chrome, navbar, sticky header, sidebar, buttons, dialog overlays */
+  aside,
+  header,
+  nav,
+  button,
+  select,
+  input,
+  textarea,
+  a[href*="wa.me"],
+  .no-print,
+  [data-radix-focus-guard],
+  [data-radix-dialog-overlay],
+  [data-radix-portal] > div[class*="backdrop-blur"],
+  [data-radix-portal] > div[class*="bg-black"],
+  [data-radix-portal] > div[class*="bg-slate"] {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  /* Reset layout margins and paddings for crisp full-bleed printing */
+  div[class*="pl-"] {
+    padding-left: 0 !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Unconstrain dialog modal during print */
+  [role="dialog"] {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    --tw-translate-x: 0px !important;
+    --tw-translate-y: 0px !important;
+    --tw-scale-x: 1 !important;
+    --tw-scale-y: 1 !important;
+    left: auto !important;
+    top: auto !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  /* Exact A4 Standard Sheet (210mm × 297mm) */
+  .a4-print-document {
+    width: 210mm !important;
+    max-width: 210mm !important;
+    min-height: 297mm !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    padding: 10mm 12mm !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  /* Thermal roll receipt print container */
+  .thermal-receipt-container {
+    width: 76mm !important;
+    max-width: 76mm !important;
+    margin: 0 auto !important;
+    padding: 2mm 1mm !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .print-page-break {
+    page-break-after: always;
+  }
+
+  @page {
+    margin: 0;
+  }
+}
+
+/* Screen Preview for A4 Sheets */
+@media screen {
+  .a4-print-document {
+    width: 210mm;
+    max-width: 100%;
+    min-height: auto;
+    box-sizing: border-box;
+  }
+}
+
+
+
+

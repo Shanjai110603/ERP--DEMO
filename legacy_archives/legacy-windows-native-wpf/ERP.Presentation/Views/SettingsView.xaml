@@ -1,0 +1,285 @@
+<UserControl x:Class="ERP.Presentation.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="850" d:DesignWidth="1100">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Header & Save Button -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="System Settings &amp; Tax/Fee Configuration" FontSize="24" FontWeight="Bold" Foreground="{StaticResource BrandTextPrimaryBrush}"/>
+                <TextBlock Text="Configure company details, toggleable tax rules, operational fees, and hardware printing." FontSize="13" Foreground="{StaticResource BrandMutedBrush}" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <ui:Button DockPanel.Dock="Right" 
+                       Content="Save Changes" 
+                       Appearance="Primary" 
+                       Background="{StaticResource BrandPrimaryBrush}" 
+                       Foreground="White"
+                       FontWeight="SemiBold"
+                       Padding="16,8"
+                       HorizontalAlignment="Right"
+                       Command="{Binding SaveSettingsCommand}"/>
+        </DockPanel>
+
+        <!-- Settings Tabs -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,12,0">
+                <!-- 1. Fees & Taxes Toggle System -->
+                <ui:Card Margin="0,0,0,20" Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="Fees &amp; Taxes Modular Toggle System" FontSize="16" FontWeight="Bold" Foreground="{StaticResource BrandPrimaryBrush}" Margin="0,0,0,4"/>
+                        <TextBlock Text="Enable or disable individual taxes and fees based on your business workflow. Changes reflect immediately in all calculation engines, forms, and print documents." FontSize="12" Foreground="{StaticResource BrandMutedBrush}" Margin="0,0,0,16"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Column 1: Tax Settings -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="TAX RULES" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource BrandMutedBrush}" Margin="0,0,0,12"/>
+
+                                <Border BorderBrush="{StaticResource BrandBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Left">
+                                            <TextBlock Text="GST Calculations" FontWeight="SemiBold"/>
+                                            <TextBlock Text="CGST/SGST/IGST tax rates" FontSize="11" Foreground="{StaticResource BrandMutedBrush}"/>
+                                        </StackPanel>
+                                        <ui:ToggleSwitch IsChecked="{Binding Settings.EnableGst, Mode=TwoWay}" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                </Border>
+
+                                <Border BorderBrush="{StaticResource BrandBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Left">
+                                            <TextBlock Text="IGST (Inter-State)" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Inter-state billing option" FontSize="11" Foreground="{StaticResource BrandMutedBrush}"/>
+                                        </StackPanel>
+                                        <ui:ToggleSwitch IsChecked="{Binding Settings.EnableIgst, Mode=TwoWay}" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                </Border>
+
+                                <Border BorderBrush="{StaticResource BrandBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Left">
+                                            <TextBlock Text="HSN / SAC Codes" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Print HSN code columns" FontSize="11" Foreground="{StaticResource BrandMutedBrush}"/>
+                                        </StackPanel>
+                                        <ui:ToggleSwitch IsChecked="{Binding Settings.EnableHsnCode, Mode=TwoWay}" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Column 2: Fee Settings -->
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="OPERATIONAL FEES" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource BrandMutedBrush}" Margin="0,0,0,12"/>
+
+                                <Border BorderBrush="{StaticResource BrandBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Left">
+                                            <TextBlock Text="Transport / Freight Fee" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Delivery transport surcharge" FontSize="11" Foreground="{StaticResource BrandMutedBrush}"/>
+                                        </StackPanel>
+                                        <ui:ToggleSwitch IsChecked="{Binding Settings.EnableTransportFee, Mode=TwoWay}" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                </Border>
+
+                                <Border BorderBrush="{StaticResource BrandBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Left">
+                                            <TextBlock Text="Hamali / Loading Fee" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Loading and stacking fee" FontSize="11" Foreground="{StaticResource BrandMutedBrush}"/>
+                                        </StackPanel>
+                                        <ui:ToggleSwitch IsChecked="{Binding Settings.EnableHamaliFee, Mode=TwoWay}" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                </Border>
+
+                                <Border BorderBrush="{StaticResource BrandBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Left">
+                                            <TextBlock Text="Round-Off (±₹1)" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Round grand total to nearest ₹" FontSize="11" Foreground="{StaticResource BrandMutedBrush}"/>
+                                        </StackPanel>
+                                        <ui:ToggleSwitch IsChecked="{Binding Settings.EnableRoundOff, Mode=TwoWay}" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Column 3: Feature & Document Toggles -->
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="DOCUMENT &amp; MODULES" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource BrandMutedBrush}" Margin="0,0,0,12"/>
+
+                                <Border BorderBrush="{StaticResource BrandBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Left">
+                                            <TextBlock Text="Gate Pass on Invoices" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Include vehicle &amp; dispatch" FontSize="11" Foreground="{StaticResource BrandMutedBrush}"/>
+                                        </StackPanel>
+                                        <ui:ToggleSwitch IsChecked="{Binding Settings.EnableGatePassOnInvoice, Mode=TwoWay}" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                </Border>
+
+                                <Border BorderBrush="{StaticResource BrandBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Left">
+                                            <TextBlock Text="Repair Bay Tracking" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Maintenance log modules" FontSize="11" Foreground="{StaticResource BrandMutedBrush}"/>
+                                        </StackPanel>
+                                        <ui:ToggleSwitch IsChecked="{Binding Settings.EnableRepairModule, Mode=TwoWay}" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                </Border>
+
+                                <Border BorderBrush="{StaticResource BrandBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Left">
+                                            <TextBlock Text="UPI QR Code on Print" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Instant payment QR code" FontSize="11" Foreground="{StaticResource BrandMutedBrush}"/>
+                                        </StackPanel>
+                                        <ui:ToggleSwitch IsChecked="{Binding Settings.EnableQrCodeOnPrint, Mode=TwoWay}" HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </ui:Card>
+
+                <!-- 2. Hardware Printing Configuration -->
+                <ui:Card Margin="0,0,0,20" Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="Hardware Printing Configuration" FontSize="16" FontWeight="Bold" Foreground="{StaticResource BrandPrimaryBrush}" Margin="0,0,0,4"/>
+                        <TextBlock Text="Direct POS printing bypasses standard Windows print dialogs, printing 80mm receipts instantly upon invoice creation." FontSize="12" Foreground="{StaticResource BrandMutedBrush}" Margin="0,0,0,16"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Select Thermal Printer (80mm)" FontSize="12" Margin="0,0,0,4"/>
+                                <ComboBox ItemsSource="{Binding AvailablePrinters}" 
+                                          SelectedItem="{Binding Settings.ThermalPrinterName, Mode=TwoWay}" 
+                                          Height="36"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="UPI Virtual Payment Address (VPA)" FontSize="12" Margin="0,0,0,4"/>
+                                <ui:TextBox Text="{Binding Settings.UpiId, Mode=TwoWay}" PlaceholderText="company@upi"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </ui:Card>
+
+                <!-- 3. Company Profile & Banking Details -->
+                <ui:Card Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="Company Profile &amp; Bank Details" FontSize="16" FontWeight="Bold" Foreground="{StaticResource BrandPrimaryBrush}" Margin="0,0,0,16"/>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Legal Company Name" FontSize="12" Margin="0,0,0,4"/>
+                                <ui:TextBox Text="{Binding Settings.CompanyName, Mode=TwoWay}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Tagline / Motto" FontSize="12" Margin="0,0,0,4"/>
+                                <ui:TextBox Text="{Binding Settings.Tagline, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="GSTIN" FontSize="12" Margin="0,0,0,4"/>
+                                <ui:TextBox Text="{Binding Settings.Gstin, Mode=TwoWay}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="PAN" FontSize="12" Margin="0,0,0,4"/>
+                                <ui:TextBox Text="{Binding Settings.Pan, Mode=TwoWay}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="Phone" FontSize="12" Margin="0,0,0,4"/>
+                                <ui:TextBox Text="{Binding Settings.Phone, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Yard / Office Address" FontSize="12" Margin="0,0,0,4"/>
+                                <ui:TextBox Text="{Binding Settings.Address, Mode=TwoWay}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="City &amp; State" FontSize="12" Margin="0,0,0,4"/>
+                                <ui:TextBox Text="{Binding Settings.City, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Bank Name" FontSize="12" Margin="0,0,0,4"/>
+                                <ui:TextBox Text="{Binding Settings.BankName, Mode=TwoWay}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Account Number" FontSize="12" Margin="0,0,0,4"/>
+                                <ui:TextBox Text="{Binding Settings.AccountNo, Mode=TwoWay}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="IFSC Code" FontSize="12" Margin="0,0,0,4"/>
+                                <ui:TextBox Text="{Binding Settings.Ifsc, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Terms &amp; Conditions (Printed on Invoices)" FontSize="12" Margin="0,0,0,4"/>
+                        <ui:TextBox Text="{Binding Settings.TermsAndConditions, Mode=TwoWay}" AcceptsReturn="True" Height="70"/>
+                    </StackPanel>
+                </ui:Card>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
