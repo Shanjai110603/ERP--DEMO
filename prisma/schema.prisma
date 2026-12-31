@@ -1,0 +1,423 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model CompanySettings {
+  id                 String   @id @default(cuid())
+  companyName        String
+  tagline            String?
+  address            String
+  city               String
+  state              String
+  stateCode          String   @default("33") // Tamil Nadu
+  gstin              String
+  pan                String
+  phone              String
+  email              String
+  bankName           String
+  accountNo          String
+  ifsc               String
+  upiId              String
+  dcPrefix           String   @default("DC-")
+  invoicePrefix      String   @default("INV-")
+  graceHours         Int      @default(2)
+  termsAndConditions String
+  enableGst              Boolean  @default(true)
+  enableIgst             Boolean  @default(true)
+  enableTransportFee     Boolean  @default(true)
+  enableHamaliFee        Boolean  @default(true)
+  enableDamageFee        Boolean  @default(true)
+  enableShortageFee      Boolean  @default(true)
+  enableCautionDeposit   Boolean  @default(true)
+  enableRoundOff         Boolean  @default(true)
+  enableRepairModule     Boolean  @default(true)
+  enableHsnCode          Boolean  @default(true)
+  enableQrCodeOnPrint    Boolean  @default(true)
+  enableGatePassOnInvoice Boolean @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model TaxGroup {
+  id             String          @id @default(cuid())
+  name           String
+  hsnSacCode     String
+  defaultGstRate Decimal
+  items          EquipmentItem[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model EquipmentItem {
+  id                 String              @id @default(cuid())
+  sku                String              @unique
+  name               String
+  unit               String              @default("Nos") // "Nos", "Sets", "Sq.Ft", "Meters"
+  trackingMode       String              @default("BULK") // "BULK" | "SERIALIZED"
+  serialNumbersJson  String?
+  totalOwned         Int                 @default(0)
+  yardAvailable      Int                 @default(0)
+  outOnRent          Int                 @default(0)
+  underRepair        Int                 @default(0)
+  lostScrapped       Int                 @default(0)
+  lowStockThreshold  Int                 @default(10)
+  dailyRate          Decimal             @default(0)
+  weeklyRate         Decimal             @default(0)
+  monthlyRate        Decimal             @default(0)
+  minRentalDays      Int                 @default(1)
+  replacementCost    Decimal             @default(0)
+  defaultRepairFee   Decimal             @default(0)
+  taxGroupId         String
+  taxGroup           TaxGroup            @relation(fields: [taxGroupId], references: [id])
+  customGstRate      Decimal?
+  isArchived         Boolean             @default(false)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  stockLedgerEntries StockLedger[]
+  kitLines           EquipmentKitLine[]
+  challanLines       ChallanLine[]
+  rentalBatches      RentalBatch[]
+  invoiceLines       InvoiceLine[]
+  repairLogs         RepairLog[]
+  quotationLines     QuotationLine[]
+}
+
+model EquipmentKit {
+  id          String             @id @default(cuid())
+  name        String
+  description String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  lines       EquipmentKitLine[]
+}
+
+model EquipmentKitLine {
+  id         String        @id @default(cuid())
+  kitId      String
+  kit        EquipmentKit  @relation(fields: [kitId], references: [id], onDelete: Cascade)
+  itemId     String
+  item       EquipmentItem @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  defaultQty Int           @default(1)
+}
+
+model StockLedger {
+  id                String        @id @default(cuid())
+  itemId            String
+  item              EquipmentItem @relation(fields: [itemId], references: [id])
+  partyId           String?
+  siteId            String?
+  movementType      String        // "OPENING" | "OUTWARD" | "INWARD_GOOD" | "INWARD_DAMAGED" | "INWARD_LOST" | "REPAIR_RESTORED" | "SCRAPPED" | "PURCHASE" | "AUDIT_ADJUST"
+  deltaQty          Int
+  yardBalanceAfter  Int
+  referenceNo       String?
+  notes             String?
+  createdAt         DateTime      @default(now())
+}
+
+model Party {
+  id                    String            @id @default(cuid())
+  name                  String
+  contactPerson         String?
+  phone                 String
+  whatsapp              String?
+  gstin                 String?
+  stateCode             String            @default("33")
+  address               String
+  creditLimit           Decimal           @default(0)
+  cautionDepositBalance Decimal           @default(0)
+  isArchived            Boolean           @default(false)
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  sites                 PartySite[]
+  quotations            Quotation[]
+  challans              Challan[]
+  rentalBatches         RentalBatch[]
+  invoices              Invoice[]
+  creditDebitNotes      CreditDebitNote[]
+  vouchers              Voucher[]
+}
+
+model PartySite {
+  id                 String        @id @default(cuid())
+  partyId            String
+  party              Party         @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  siteName           String
+  address            String
+  stateCode          String        @default("33")
+  siteEngineerName   String?
+  siteEngineerPhone  String?
+  isActive           Boolean       @default(true)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  fromChallans       Challan[]     @relation("FromSite")
+  toChallans         Challan[]     @relation("ToSite")
+  rentalBatches      RentalBatch[]
+  invoices           Invoice[]
+}
+
+model Quotation {
+  id             String          @id @default(cuid())
+  quoteNumber    String          @unique
+  partyId        String
+  party          Party           @relation(fields: [partyId], references: [id])
+  siteId         String?
+  date           DateTime        @default(now())
+  validUntil     DateTime?
+  transportFee   Decimal         @default(0)
+  cautionDeposit Decimal         @default(0)
+  status         String          @default("ACTIVE") // "ACTIVE" | "CONVERTED" | "EXPIRED"
+  notes          String?
+  lines          QuotationLine[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model QuotationLine {
+  id                String        @id @default(cuid())
+  quotationId       String
+  quotation         Quotation     @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  itemId            String
+  item              EquipmentItem @relation(fields: [itemId], references: [id])
+  qty               Int
+  agreedDailyRate   Decimal
+  agreedMonthlyRate Decimal
+  minRentalDays     Int           @default(1)
+}
+
+model Challan {
+  id           String        @id @default(cuid())
+  dcNumber     String        @unique
+  type         String        // "OUTWARD" | "INWARD" | "SITE_TRANSFER"
+  partyId      String
+  party        Party         @relation(fields: [partyId], references: [id])
+  fromSiteId   String?
+  fromSite     PartySite?    @relation("FromSite", fields: [fromSiteId], references: [id])
+  toSiteId     String?
+  toSite       PartySite?    @relation("ToSite", fields: [toSiteId], references: [id])
+  challanDate  DateTime      @default(now())
+  vehicleNo    String?
+  driverName   String?
+  driverPhone  String?
+  transportFee      Decimal       @default(0)
+  hamaliFee         Decimal       @default(0)
+  receiverSignature String?
+  receiverName      String?
+  receiverPhone     String?
+  signedAt          DateTime?
+  status            String        @default("COMPLETED")
+  notes        String?
+  lines        ChallanLine[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model ChallanLine {
+  id                 String        @id @default(cuid())
+  challanId          String
+  challan            Challan       @relation(fields: [challanId], references: [id], onDelete: Cascade)
+  itemId             String
+  item               EquipmentItem @relation(fields: [itemId], references: [id])
+  qtyGood            Int           @default(0)
+  qtyDamaged         Int           @default(0)
+  qtyLost            Int           @default(0)
+  appliedRepairFee   Decimal       @default(0)
+  appliedShortageFee Decimal       @default(0)
+}
+
+model RentalBatch {
+  id              String        @id @default(cuid())
+  partyId         String
+  party           Party         @relation(fields: [partyId], references: [id])
+  siteId          String?
+  site            PartySite?    @relation(fields: [siteId], references: [id])
+  itemId          String
+  item            EquipmentItem @relation(fields: [itemId], references: [id])
+  sourceChallanId String?
+  initialQty      Int
+  openQty         Int
+  startDate       DateTime
+  lastBilledDate  DateTime
+  closedDate      DateTime?
+  agreedDailyRate Decimal
+  minRentalDays   Int           @default(1)
+  status          String        @default("ACTIVE") // "ACTIVE" | "CLOSED"
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model Invoice {
+  id                   String            @id @default(cuid())
+  invoiceNo            String            @unique
+  docType              String            @default("TAX_INVOICE") // "TAX_INVOICE" | "BILL_OF_SUPPLY" | "ESTIMATE"
+  taxMode              String            @default("EXCLUSIVE") // "EXCLUSIVE" | "INCLUSIVE" | "EXEMPT"
+  wholeBillGstOverride Decimal?
+  partyId              String
+  party                Party             @relation(fields: [partyId], references: [id])
+  siteId               String?
+  site                 PartySite?        @relation(fields: [siteId], references: [id])
+  billingFrom          DateTime
+  billingTo            DateTime
+  isInterState         Boolean           @default(false)
+  subtotal             Decimal           @default(0)
+  totalCgst            Decimal           @default(0)
+  totalSgst            Decimal           @default(0)
+  totalIgst            Decimal           @default(0)
+  roundOff             Decimal           @default(0)
+  grandTotal           Decimal           @default(0)
+  paidAmount           Decimal           @default(0)
+  status               String            @default("UNPAID") // "UNPAID" | "PARTIAL" | "PAID"
+  notes                String?
+  // Unified Gate Pass / Dispatch fields
+  dispatchType         String?           @default("OUTWARD") // "OUTWARD" | "INWARD" | "NONE"
+  vehicleNo            String?
+  driverName           String?
+  driverPhone          String?
+  driverSignature      String?
+  receiverSignature    String?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  lines                InvoiceLine[]
+  creditDebitNotes     CreditDebitNote[]
+  vouchers             Voucher[]
+}
+
+model InvoiceLine {
+  id            String         @id @default(cuid())
+  invoiceId     String
+  invoice       Invoice        @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  section       String         @default("RENTAL") // "RENTAL" | "TRANSPORT" | "HAMALI" | "DAMAGE" | "SHORTAGE" | "DEPOSIT_ADJUST"
+  itemId        String?
+  item          EquipmentItem? @relation(fields: [itemId], references: [id])
+  description   String
+  hsnSacCode    String         @default("997312")
+  qty           Decimal        @default(1)
+  days          Int            @default(1)
+  rate          Decimal        @default(0)
+  taxableAmount Decimal        @default(0)
+  appliedGstPct Decimal        @default(18)
+  cgstAmount    Decimal        @default(0)
+  sgstAmount    Decimal        @default(0)
+  igstAmount    Decimal        @default(0)
+  lineTotal     Decimal        @default(0)
+}
+
+model CreditDebitNote {
+  id            String   @id @default(cuid())
+  noteNo        String   @unique
+  noteType      String   // "CREDIT_NOTE" | "DEBIT_NOTE"
+  invoiceId     String
+  invoice       Invoice  @relation(fields: [invoiceId], references: [id])
+  partyId       String
+  party         Party    @relation(fields: [partyId], references: [id])
+  reason        String
+  taxableAmount Decimal
+  gstPct        Decimal
+  cgst          Decimal
+  sgst          Decimal
+  igst          Decimal
+  totalAmount   Decimal
+  createdAt     DateTime @default(now())
+}
+
+model Account {
+  id           String        @id @default(cuid())
+  code         String        @unique
+  name         String
+  type         String        // "ASSET" | "LIABILITY" | "EQUITY" | "INCOME" | "EXPENSE"
+  description  String?
+  createdAt    DateTime      @default(now())
+  journalLines JournalLine[]
+}
+
+model JournalEntry {
+  id            String        @id @default(cuid())
+  entryNumber   String        @unique
+  date          DateTime      @default(now())
+  narration     String
+  referenceType String?       // "INVOICE" | "VOUCHER" | "CREDIT_NOTE" | "PURCHASE" | "REPAIR"
+  referenceId   String?
+  totalDebit    Decimal
+  totalCredit   Decimal
+  createdAt     DateTime      @default(now())
+  lines         JournalLine[]
+}
+
+model JournalLine {
+  id             String       @id @default(cuid())
+  journalEntryId String
+  journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  accountId      String
+  account        Account      @relation(fields: [accountId], references: [id])
+  debit          Decimal      @default(0)
+  credit         Decimal      @default(0)
+  partyId        String?
+}
+
+model Voucher {
+  id           String    @id @default(cuid())
+  voucherNo    String    @unique
+  voucherType  String    // "RECEIPT" | "PAYMENT" | "CONTRA" | "EXPENSE"
+  paymentMode  String    // "CASH" | "UPI" | "NEFT_RTGS" | "CHEQUE" | "DEPOSIT_ADJUST"
+  partyId      String?
+  party        Party?    @relation(fields: [partyId], references: [id])
+  invoiceId    String?
+  invoice      Invoice?  @relation(fields: [invoiceId], references: [id])
+  amount       Decimal
+  date         DateTime  @default(now())
+  pdcDate      DateTime?
+  chequeNo     String?
+  chequeBank   String?
+  chequeStatus String?   // "CLEARED" | "PENDING_PDC" | "BOUNCED"
+  referenceNo  String?
+  notes        String?
+  createdAt    DateTime  @default(now())
+}
+
+model VendorPurchase {
+  id           String   @id @default(cuid())
+  billNo       String?
+  vendorName   String
+  vendorGstin  String?
+  purchaseDate DateTime @default(now())
+  totalAmount  Decimal
+  gstAmount    Decimal
+  notes        String?
+  createdAt    DateTime @default(now())
+}
+
+model RepairLog {
+  id                 String        @id @default(cuid())
+  itemId             String
+  item               EquipmentItem @relation(fields: [itemId], references: [id])
+  damagedQty         Int
+  repairedQty        Int           @default(0)
+  damageDescription  String
+  repairCost         Decimal       @default(0)
+  vendorOrTechnician String?
+  status             String        @default("IN_BAY") // "IN_BAY" | "REPAIRED" | "SCRAPPED"
+  receivedDate       DateTime      @default(now())
+  completedDate      DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  action     String   // "CREATE" | "UPDATE" | "DELETE" | "DISPATCH" | "RETURN" | "INVOICE" | "PAYMENT" | "ADJUST"
+  entityType String   // "EQUIPMENT" | "CHALLAN" | "INVOICE" | "PARTY" | "VOUCHER" | "SETTINGS" | "STOCK"
+  entityId   String
+  summary    String
+  beforeJson String?
+  afterJson  String?
+  createdAt  DateTime @default(now())
+}
+
